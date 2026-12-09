@@ -1,14 +1,7 @@
 "use client";
 import { useState, useRef } from "react";
 import DynamicChart from "./DynamicChart";
-
-const garages = ["A", "B", "C", "D", "G", "H", "I"];
-
-type ChartPoint = {
-    id: string;
-    x: string;
-    y: number;
-};
+import { garages, summarizeTrend, type ChartPoint, type GarageSelection } from "./parkingTrends";
 
 type PredictionProps = {
     weeklyData: ChartPoint[];
@@ -17,7 +10,7 @@ type PredictionProps = {
 
 export default function Prediction({ weeklyData, dailyData }: PredictionProps) {
       const [open, setOpen] = useState(false);
-      const [selected, setSelected] = useState("All");
+      const [selected, setSelected] = useState<GarageSelection>("All");
       const menuRef = useRef<HTMLDivElement>(null);
 
     return (
@@ -65,8 +58,14 @@ export default function Prediction({ weeklyData, dailyData }: PredictionProps) {
                 </div>
                 <div className="text-center text-gray-300 text-sm mb-2 mt-4">Weekly (cars in garage / total capacity)</div>
                 <DynamicChart type="weekly" garage={selected} data={weeklyData} />
+                <p className="text-center text-gray-200 text-sm" aria-live="polite">
+                    {summarizeTrend(weeklyData, selected, "weekly")}
+                </p>
                 <div className="text-center text-gray-300 text-sm mb-2 mt-8">Daily (divergence from baseline average)</div>
                 <DynamicChart type="daily" garage={selected} data={dailyData} />
+                <p className="text-center text-gray-200 text-sm" aria-live="polite">
+                    {summarizeTrend(dailyData, selected, "daily")}
+                </p>
             </div>
         </div>
     )

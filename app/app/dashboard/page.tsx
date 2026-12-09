@@ -2,12 +2,7 @@ import Navbar from '../components/Navbar';
 import Backdrop from '../components/Backdrop';
 import Prediction from '../components/Prediction';
 import Metrics from '../components/Metrics';
-
-type ChartPoint = {
-  id: string;
-  x: string;
-  y: number;
-};
+import type { ChartPoint } from '../components/parkingTrends';
 
 type MetricsRecord = {
   time: string;

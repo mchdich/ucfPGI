@@ -2,16 +2,11 @@ import Chart from 'chart.js/auto';
 import 'chartjs-adapter-luxon';
 import ChartDeferred from 'chartjs-plugin-deferred';
 import { useRef, useEffect } from 'react';
-
-type ChartPoint = {
-    id: string;
-    x: string;
-    y: number;
-};
+import { selectedGarages, trendRanges, type ChartPoint, type GarageSelection, type TrendPeriod } from './parkingTrends';
 
 type DynamicChartProps = {
-    type: string;
-    garage: string;
+    type: TrendPeriod;
+    garage: GarageSelection;
     data: ChartPoint[];
 };
 
@@ -31,23 +26,13 @@ export default function DynamicChart (props: DynamicChartProps) {
 
         const existingChart = Chart.getChart(ctx);
         if (existingChart) existingChart.destroy();
-        const garageLetters = ['a','b','c','d','g','h','i'];
-        const selectedGarages = props.garage !== 'All'
-            ? [props.garage.toLowerCase()]
-            : garageLetters;
-
         myChart = new Chart<'line', { x: string; y: number }[], unknown>(ctx, {
             options: {
                 maintainAspectRatio: false,
                 scales: {
                     x: {
                         type: 'time',
-                        min: props.type === 'weekly'
-                            ? '2025-12-08T00:00:00Z'
-                            : '2025-12-12T00:00:00Z',
-                        max: props.type === 'weekly'
-                            ? '2025-12-15T00:00:00Z'
-                            : '2025-12-13T00:00:00Z',
+                        ...trendRanges[props.type],
                         time: {
                             unit: props.type === 'weekly' ? 'day' : 'hour',
                         },
@@ -121,7 +106,7 @@ export default function DynamicChart (props: DynamicChartProps) {
             type: 'line',
             data: {
                 datasets: [
-                    ...selectedGarages.map(letter => ({
+                    ...selectedGarages(props.garage).map(letter => ({
                         label: letter.toUpperCase(),
                         data: sortedData
                             .filter((row) => row.id[0] === letter)
